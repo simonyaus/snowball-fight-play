@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowball Fight Christmas Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful winter game, friendly for all ages
+   IDEA a snowy park on Christmas Eve, framed like a lit-up phone game
+   PICTURE the fight itself: rival kid with a bubble saying their next throw, your cards below
+   COLOUR pine night #0c2b24, snow white, berry red #d8343f, gold lights #ffc93c, ice blue for block
+   TYPE Fredoka for numbers and titles, Nunito for text
+   LAYOUT one phone-sized column, centred on wide screens; one screen tall */
+:root{color-scheme:dark;--pine:#0c2b24;--pine2:#143f34;--snow:#f4f8fb;--ink:#14201c;--red:#d8343f;--gold:#ffc93c;--ice:#5fb4ff;--dim:#b9d3ca}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 70% at 50% 0%,#1b5546,var(--pine) 60%);color:var(--snow);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 10px}
+.lights{display:block;width:100%;height:34px}
+h1{font:700 22px/1.1 Fredoka,sans-serif;margin:2px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1 small{font:600 13px Nunito;color:var(--dim)}
+#app{position:relative;flex:1;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(#eaf3f8,#fff);box-shadow:inset 0 0 0 3px #ffffff22;min-height:600px}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(720px)}}
+.bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font:600 14px Fredoka;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#0007;border-radius:999px;padding:4px 10px;font:700 13px Nunito}
+.foe{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 10px 8px;min-height:290px;background:linear-gradient(#123a50,#1d5a6e calc(100% - 66px),#eaf3f8 calc(100% - 66px))}
+#app.sky{background:linear-gradient(#123a50,#1d5a6e 78%,#eaf3f8 78.2%,#fff)}
+.bar{background:#123a50}
+.intent{background:var(--snow);color:var(--ink);border-radius:16px;padding:8px 14px;font:600 17px Fredoka;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 #0003;position:relative;margin-bottom:6px;text-align:center}
+.intent:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--snow)}
+.intent.big{background:var(--red);color:#fff}.intent.big:after{border-top-color:var(--red)}
+.intent svg{flex:none}
+.hp{width:200px;max-width:70%;height:12px;border-radius:6px;background:#0004;overflow:hidden;margin:4px 0 2px}
+.hp i{display:block;height:100%;background:var(--red);transition:width .25s}
+.hp.mine i{background:#3ccf8e}
+.nm{font:600 15px Fredoka;color:var(--ink);text-align:center}
+.nm span{font:700 13px Nunito;color:#456}
+.me{color:var(--ink);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.me b{font:600 16px Fredoka}
+.tip{color:var(--ink);background:#fff;border:2px solid #d7e6ee;border-radius:14px;margin:4px 10px;padding:8px 12px;font-size:15px;min-height:44px}
+.tip b{color:var(--red)}
+.hand{display:flex;gap:6px;justify-content:center;padding:8px 6px 4px;min-height:150px;align-items:flex-end;touch-action:none}
+.card{flex:0 1 96px;height:138px;border-radius:14px;background:#fff;color:var(--ink);border:3px solid #cfdde6;padding:6px;display:flex;flex-direction:column;gap:3px;font:700 12.5px/1.2 Nunito;box-shadow:0 5px 0 #0002;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s;position:relative}
+.card .c{position:absolute;top:-8px;left:-8px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:#fff;display:grid;place-items:center;font:700 15px Fredoka;border:2px solid #fff}
+.card .t{font:600 14px/1.1 Fredoka;margin-top:12px;overflow-wrap:anywhere}
+.card.atk{border-color:#9cc9ef}.card.def{border-color:#a9e3c8}.card.xmas{border-color:var(--red);background:linear-gradient(#fff 70%,#ffe9ea)}.card.pow{border-color:var(--gold)}
+.card.junk{background:#3a3a3a;color:#ddd;border-color:#222;cursor:not-allowed}
+.card.off{opacity:.5}
+.card.look{transform:translateY(-14px) scale(1.12);z-index:3;outline:3px solid var(--gold)}
+.card:focus-visible{outline:3px solid var(--gold)}
+.actions{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:8px;color:var(--ink)}
+.en{font:600 18px Fredoka;display:flex;align-items:center;gap:6px}
+.en i{width:34px;height:34px;border-radius:50%;background:var(--ice);color:#fff;display:grid;place-items:center;font-style:normal;border:3px solid #fff;box-shadow:0 0 0 2px var(--ice)}
+.btn{font:600 17px Fredoka;min-height:48px;padding:10px 20px;border-radius:14px;border:0;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #8e1f27}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #b9c9d3}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.pane{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;padding:18px;color:var(--ink);justify-content:center}
+.pane h2{font:700 28px/1.05 Fredoka;margin:0;color:var(--ink);text-wrap:balance}
+.pane p{margin:0}
+.sky .pane h2,.sky .pane p{color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.map{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#ffffffd9;border-radius:18px;padding:12px}
+.stop{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px Nunito;text-align:center;flex:1}
+.stop .dot{width:44px;height:44px;border-radius:50%;background:#e3edf3;display:grid;place-items:center;font:600 16px Fredoka;border:3px solid #c3d5df}
+.stop.now .dot{background:var(--red);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--red)}
+.stop.done .dot{background:#3ccf8e;color:#fff;border-color:#fff}
+.gift{background:#fff;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 0 #0002}
+.gift svg{flex:none}
+.relic{display:inline-flex;align-items:center;gap:6px;background:#fff3cf;color:var(--ink);border-radius:999px;padding:4px 10px;font:700 13px Nunito}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+.ball{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cfe3ee);box-shadow:0 2px 4px #0004}
+.pop{position:absolute;font:700 30px Fredoka;color:var(--red);text-shadow:0 2px 0 #fff}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.note{color:var(--dim);font-size:13px;margin:10px 4px 16px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.list button{text-align:left}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.card,.hp i{transition:none}.shake{animation:none}}
+#app{background:linear-gradient(#eaf3f8,#fff)}
+#app.sky{background:#0a1c38}
+.bg{position:absolute;inset:0}.bg .scene{width:100%;height:100%;display:block}
+.pane{z-index:1;justify-content:flex-start}
+.head{background:#0a1c38d9;border-radius:18px;padding:14px 16px;color:#fff;box-shadow:0 6px 20px #0004}
+.head h2,.head p{color:#fff}
+.map{display:block;padding:8px;background:#ffffffee}.map svg{display:block;width:100%;height:auto}
+.stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font:700 12.5px Nunito;color:#456;margin-top:4px}
+.stops .now{color:var(--red)}.stops .done{color:#2f9e5b}
+.chip.gold{background:#ffc93c;color:#3b2a10}
+.foe{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 10px 10px;min-height:360px;background:none;overflow:hidden}
+.foe .scene{position:absolute;inset:0;width:100%;height:100%}
+.foe .bar{position:relative;align-self:stretch;background:none;z-index:2;padding:10px 2px 4px;margin-bottom:auto}
+.foe .intent,.foe .kid,.foe .plate{position:relative;z-index:1}
+.foe .intent{margin-top:8px}
+.kid{display:block;margin-top:-6px;filter:drop-shadow(0 3px 0 #0001)}
+.plate{background:#ffffffe6;border-radius:14px;padding:6px 12px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:220px;box-shadow:0 3px 0 #0001;margin-top:-10px}
+.hp{position:relative;width:200px;max-width:100%;height:16px;border-radius:8px;background:#0003;overflow:hidden;margin:0}
+.hp em{position:absolute;inset:0;font:700 12px/16px Fredoka;color:#fff;text-align:center;font-style:normal;text-shadow:0 1px 1px #0008}
+.hp.mine{width:150px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.tags span{font:800 12px Nunito;background:#e7f1fb;color:#1f5f99;border-radius:999px;padding:1px 8px}.tags .wet{background:#d7efff;color:#0f6db3}.tags .str{background:#fff1c7;color:#7a5200}
+.me{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--ink);flex-wrap:wrap}
+.me .who{display:flex;flex-direction:column;gap:2px}.me .pile{margin-left:auto;font-size:13px;color:#456}
+.wallc{display:inline-flex;align-items:center;gap:4px;font:700 18px Fredoka;color:#9fb3c2;background:#eef4f8;border-radius:12px;padding:3px 8px;opacity:.6}
+.wallc.on{color:#1f5f99;background:#dcecf9;opacity:1;box-shadow:0 0 0 2px #9cc9ef}
+.tip{margin:0 10px;font-size:14.5px}
+.card{padding:0;overflow:hidden;height:150px;gap:0;background:#fff}
+.card .art{display:block;height:54px;background:linear-gradient(#2c5d86,#4f8db8)}
+.card .art svg{display:block;width:100%;height:100%}
+.card.def .art{background:linear-gradient(#2a7a6a,#58b49a)}.card.xmas .art{background:linear-gradient(#a82430,#e0525c)}.card.pow .art{background:linear-gradient(#b07a10,#f0b83c)}.card.junk .art{background:#1d1d1d}
+.card .c{top:3px;left:3px;width:24px;height:24px;font-size:14px;box-shadow:0 2px 0 #0003}
+.card .t{margin:5px 6px 2px;font-size:13.5px}
+.card .x{margin:0 6px;font-size:11.5px;line-height:1.2;color:#334}
+.card.junk .x{color:#bbb}
+.hand.pick{touch-action:auto;min-height:0}.hand.pick .card{cursor:pointer;flex-basis:104px;height:160px}
+.ball{position:absolute;left:-13px;top:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 55%,#c3d9e8);box-shadow:0 3px 6px #0004}
+.flake{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #c3d9e8}
+.pop{font-size:34px;-webkit-text-stroke:1px #fff;z-index:6}
+.list{background:#ffffffee;border-radius:16px;padding:10px;max-height:240px}
+.coach{border-color:var(--gold);background:#fffaf0;position:relative}
+.coach .step{display:block;font:700 12.5px Nunito;color:#9a6b00;margin-bottom:2px}
+.coach em{color:var(--red);font-style:normal;font-weight:800}
+.trow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn.small{min-height:44px;padding:8px 16px;font-size:16px}
+.hl{box-shadow:0 0 0 4px var(--gold),0 0 24px 6px #ffc93caa!important;border-radius:16px}
+#hand.hl{background:#fff6dc}
+.hand{padding-top:24px}
+.card.dim{opacity:.4;filter:grayscale(.6)}
+.card.glow{box-shadow:0 0 0 4px var(--gold),0 0 20px 4px #ffc93ccc;z-index:2}
+.btn.glow{box-shadow:0 4px 0 #8e1f27,0 0 0 4px var(--gold),0 0 22px 6px #ffc93ccc}
+.drag{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:var(--gold);color:#3b2a10;font:700 12px Fredoka;padding:3px 8px;border-radius:999px;white-space:nowrap;animation:nudge 1.1s ease-in-out infinite}
+.drag:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--gold)}
+@keyframes nudge{50%{transform:translate(-50%,-8px)}}
+.card.glow{overflow:visible}
+.card .art{border-radius:11px 11px 0 0}
+@media(prefers-reduced-motion:reduce){.drag{animation:none}}
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:700 12.5px Nunito;color:#789;margin-bottom:4px}.tip .order b{color:#789}.tip .order .on{color:#fff;background:#2f9e5b;border-radius:999px;padding:1px 8px}
+.arr{color:#9ab;font-weight:800;margin:0 2px}
+.plan{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
+.pstep{display:inline-flex;align-items:center;gap:4px;background:#eef6fc;border-radius:999px;padding:2px 9px 2px 3px;font:700 13.5px Nunito;color:#1f3a52}
+.pstep i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#3b2a10;display:grid;place-items:center;font:700 12px Fredoka}
+.pstep.end{background:var(--red);color:#fff;padding:2px 10px}
+.pn{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#3b2a10;display:grid;place-items:center;font:700 14px Fredoka;box-shadow:0 0 0 2px #fff}
+.banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#0a1c38ee;color:#fff;border-radius:18px;padding:14px 20px;text-align:center;width:min(84%,340px);box-shadow:0 10px 30px #0006;z-index:7}
+.banner b{display:block;font:700 24px Fredoka;color:var(--gold)}
+.banner span{font-size:15px}
+.cap{position:relative;z-index:1;font:700 12px Nunito;color:#cfe3f2;margin:6px 0 3px}
+.en span{display:flex;flex-direction:column;line-height:1.05}.en small{font:700 11.5px Nunito;color:#678}
+.tip .sub{margin-top:8px;padding-top:8px;border-top:1px dashed #e8d5a8}
+.popw{position:absolute;inset:0;background:#06142acc;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+.popc{position:relative;background:#fff;color:var(--ink);border-radius:22px;padding:18px;max-width:360px;width:100%;text-align:center;box-shadow:0 14px 40px #0008;border:3px solid var(--gold)}
+.popc h3{font:700 24px/1.1 Fredoka;margin:6px 0}
+.popc p{margin:0 0 6px;font-size:16px}.popc p b{color:var(--red)}
+.popa{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#1d4a73,#3f7fa6);border-radius:16px;padding:10px}
+.popa .intent.mini{font-size:15px;padding:6px 12px;margin-bottom:4px}
+.minihand{display:flex;gap:6px;justify-content:center}.minihand .card{flex:0 0 82px;height:126px;cursor:default}
+.order.big{justify-content:center;font-size:14px;gap:6px}.order.big b{background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px}.order.big .on{background:#2f9e5b;color:#fff}.popa .arr{color:#fff}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#d6e2ea}.dots i.on{background:var(--red)}
+.trow.c{justify-content:center}
+.new{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font:700 13px Fredoka;padding:3px 12px;border-radius:999px}
+.foe{min-height:300px}
+.kid{width:150px;height:158px}
+.popa .kid{width:auto;height:auto}
+.card .t{overflow-wrap:normal;word-break:normal;font-size:clamp(11.5px,3.4vw,13.5px)}
+.tip{font-size:14px;padding:7px 11px}
+.pl{font:800 13px Nunito;color:#9a6b00;margin-right:2px}
+.coach .step{margin-bottom:0}
+.tlcap{font:800 12.5px Nunito;color:#5a6b78;margin:4px 0 3px}
+.tl{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #ecdcb2;border-radius:12px;padding:5px 7px;flex-wrap:nowrap;overflow-x:auto}
+.tl .who{font:700 12px Fredoka;color:#1f3a52;writing-mode:horizontal-tb}
+.slots{display:flex;gap:4px}
+.slot{position:relative;width:40px;height:34px;border-radius:8px;border:2px dashed #c9d6df;display:grid;place-items:center;flex:none;background:#f6f9fb}
+.slot b{position:absolute;top:-7px;left:-6px;width:16px;height:16px;border-radius:50%;background:#c9d6df;color:#fff;font:700 10px/16px Fredoka;text-align:center}
+.slot.on{border:2px solid #3d9be9;background:#2c5d86}.slot.on b{background:var(--gold);color:#3b2a10}
+.slot svg{width:34px;height:24px}
+.slot.them{width:auto;min-width:54px;padding:0 6px;display:flex;gap:3px;border-color:#f0b3b8;background:#fff3f4}
+.slot.them.on{border:2px solid var(--red);background:#ffe3e5}
+.slot.them svg{width:20px;height:20px}.slot.them em{font:700 11.5px Fredoka;font-style:normal;color:#8e1f27;white-space:nowrap}
+.tlend{font:800 10.5px/1.05 Nunito;color:#fff;background:var(--red);border-radius:8px;padding:4px 5px;text-align:center;flex:none}
+.tlbig .tl{justify-content:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg class="lights" viewBox="0 0 520 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q65 30 130 8 T260 8 T390 8 T520 6" stroke="#0a1f1a" stroke-width="2" fill="none"/><g id="bulbs"></g></svg>
+<h1>Snowball Fight <small>Christmas test build</small></h1>
+<div id="app" aria-live="polite"></div>
+<p class="note">A quick feel test, not the real game. Drag a card up to throw it; tap a card to read it. Christmas extras: an advent present each day until the 24th, Christmas cards, and the Grumpy Elf boss who sneaks coal into your deck.</p>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* lights */
+{let g='';const cols=['#d8343f','#ffc93c','#3ccf8e','#5fb4ff'];for(let i=0;i<14;i++){const x=18+i*35.5,y=8+Math.abs(Math.sin((x/130)*Math.PI))*12;g+=`<circle cx="${x}" cy="${y+6}" r="5" fill="${cols[i%4]}"/>`}$('#bulbs').innerHTML=g}
+
+const CARDS={
+ throw:{n:'Throw',c:1,t:'atk',d:6,x:'Hit for 6'},
+ wall:{n:'Snow wall',c:1,t:'def',b:5,x:'Block 5'},
+ slush:{n:'Slushball',c:2,t:'atk',d:8,wet:2,x:'Hit 8. Soaked 2 turns (+50%)'},
+ cane:{n:'Candy cane',c:0,t:'xmas',draw:2,x:'Draw 2 cards'},
+ bells:{n:'Jingle bells',c:1,t:'xmas',dbl:1,x:'Next throw this turn hits double'},
+ flurry:{n:'Snow flurry',c:1,t:'atk',d:3,hits:3,x:'Hit for 3, three times'},
+ igloo:{n:'Igloo',c:2,t:'def',b:12,x:'Block 12'},
+ cocoa:{n:'Hot cocoa',c:1,t:'xmas',heal:6,once:1,x:'Heal 6. Once per fight'},
+ pack:{n:'Pack it tight',c:1,t:'pow',pow:2,once:1,x:'All your throws +2 this fight'},
+ icicle:{n:'Icicle',c:1,t:'atk',d:9,x:'Hit for 9'},
+ ginger:{n:'Gingerbread wall',c:1,t:'xmas',b:7,draw:1,x:'Block 7. Draw 1'},
+ sledge:{n:'Sledge charge',c:2,t:'atk',fromBlock:1,x:'Hit for as much block as you have'},
+ coal:{n:'Coal',c:-1,t:'junk',x:'Cannot be played. A gift from the Grumpy Elf'}
+};
+const POOL=['cane','bells','flurry','igloo','cocoa','pack','icicle','ginger','sledge'];
+const RELICS={
+ mittens:{n:'Warm mittens',x:'First throw each fight hits +4'},
+ carrot:{n:'Carrot nose',x:'Start each fight with 5 block'},
+ jumper:{n:'Christmas jumper',x:'Heal 5 after each fight'},
+ scarf:{n:'Lucky scarf',x:'+8 max health'}
+};
+const FOES={
+ pip:{n:'Pip',sub:'the kid next door',hp:24,coat:'#5fb4ff',hat:'#ffc93c',moves:[{k:'atk',n:6},{k:'atk',n:5},{k:'rest'},{k:'atk',n:7}]},
+ max:{n:'Big Max',sub:'tough fight',hp:40,coat:'#8a5cd8',hat:'#3ccf8e',moves:[{k:'buff',n:3},{k:'atk',n:11},{k:'multi',n:4,x:2}]},
+ elf:{n:'The Grumpy Elf',sub:'boss',hp:64,coat:'#2f9e5b',hat:'#d8343f',elf:1,moves:[{k:'coal',n:2},{k:'atk',n:9},{k:'tangle'},{k:'wind'},{k:'atk',n:22,big:1}]}
+};
+const ROUTE=[{t:'fight',f:'pip',l:'Pip'},{t:'fight',f:'max',l:'Big Max'},{t:'cocoa',l:'Cocoa stand'},{t:'fight',f:'elf',l:'Grumpy Elf'}];
+
+const TUT=[
+ {t:'This is Pip. The bubble shows exactly what Pip will do next turn: <b>throw a snowball for 6</b>. No surprises, ever.',hl:'intent',next:1},
+ {t:'These are your cards. The blue number is what each costs. You get <b>3 snow</b> to spend every turn.',hl:'hand',next:1},
+ {t:'Pip will throw 6. <b>Drag the glowing Snow wall up</b> to build a wall that blocks 5.',card:'wall'},
+ {t:'Nice wall! Now <b>drag Throw up</b> to hit Pip for 6.',card:'throw'},
+ {t:'One more. <b>Drag another Throw up.</b>',card:'throw'},
+ {t:'You used all 3 snow. <b>Tap End turn</b> and watch your wall soak up Pip\'s throw.',end:1},
+ {t:'Your wall took the hit. Walls <b>melt</b> when your turn starts, and you get <b>5 new cards and 3 snow</b>. Pip gets just <b>1 move</b> again: look at the bubble.',next:1},
+ {t:'<b>Your turn to choose.</b> Play any cards you like. The gold numbers show a good order.',free:1},
+ {t:'Pip is <b>catching breath</b>: no throw this turn. Nothing to block, so <b>throw everything</b>!',free:1}
+];
+const tutDone=()=>{try{return localStorage.getItem('sbTutDone2')==='1'}catch(e){return false}};
+const tutStep=()=>S.f&&S.tut>=0?TUT[S.tut]:null;
+function tutAdvance(){S.tut++;if(S.tut>=TUT.length){S.tut=-1;try{localStorage.setItem('sbTutDone2','1')}catch(e){}}}
+const seenGet=()=>{try{return JSON.parse(localStorage.getItem('sbSeen')||'[]')}catch(e){return []}};
+function seen(k){return (S.seen||[]).includes(k)}
+function markSeen(k){S.seen=[...(S.seen||[]),k];try{localStorage.setItem('sbSeen',JSON.stringify(S.seen))}catch(e){}}
+const mini=(svg,w)=>svg.replace(/width="190" height="200"/,`width="${w}" height="${Math.round(w*200/190)}"`);
+function introSlides(){return [
+ {h:'Pip gets 1 move',p:'The bubble always shows the <b>one thing</b> Pip will do next. No surprises, so you can plan.',a:`<div class="intent mini">${icon('atk')}<span>Throw 6</span></div>${mini(kid(FOES.pip,'throw',false,'atk'),120)}`},
+ {h:'You get 3 snow',p:'Every turn you get <b>3 snow</b>. Each card costs snow (the blue number). Drag cards up to play them.',a:`<div class="minihand">${['throw','wall','throw'].map(id=>cardHtml(id,0,'',1)).join('')}</div>`},
+ {h:'Then Pip\'s turn',p:'You play <b>all your cards first</b> (1, 2, 3). Tap <b>End turn</b>, then Pip does his <b>1 move</b> from the bubble. Your walls melt, and you get 5 new cards and 3 snow again.',a:`<div class="tlbig">${timeline(['wall','throw','throw'],{k:'atk',n:6},1,'Pip',0)}</div><div class="order big" style="margin-top:8px"><b class="on">1 2 3</b><span class="arr">→</span><b>End turn</b><span class="arr">→</span><b>Pip's 1 move</b><span class="arr">→</span><b>repeat</b></div>`}
+]}
+const TIPS={
+ reward:{h:'Presents = new cards',p:'After each win, pick <b>1 card</b> to add to your deck, or <b>skip</b>. Fewer, better cards means your best ones come up more often.',a:()=>`<div class="minihand">${['cane','icicle'].map(id=>cardHtml(id,0,'',1)).join('')}</div>`},
+ relic:{h:'Lucky items',p:'Lucky items (gold labels at the top) work <b>all the time, by themselves</b>. You never have to play them.',a:()=>giftSvg('#d8343f')},
+ xmas:{h:'Christmas cards',p:'<b>Red cards</b> are Christmas specials: drawing extra cards, double hits, hot cocoa. Most cost little and help your other cards.',a:()=>`<div class="minihand">${['bells','cane'].map(id=>cardHtml(id,0,'',1)).join('')}</div>`},
+ max:{h:'Big Max: a tough fight',p:'When Max is <b>packing snow</b>, every throw after it gets stronger. Hit him hard while he is busy packing.',a:()=>mini(kid(FOES.max,'hold',false,'buff'),110)},
+ elf:{h:'The boss: Grumpy Elf',p:'The Elf <b>sneaks coal</b> into your deck. Coal cards do nothing and clog your hand. Win quickly before too much coal piles up!',a:()=>mini(kid(FOES.elf,'hold',false,'coal'),110)},
+ wind:{h:'Giant snowball coming!',p:'The bubble is red: the Elf is rolling a <b>giant snowball</b>. Attack now, and <b>save walls for next turn</b> when it lands.',a:()=>mini(kid(FOES.elf,'roll',false,'wind'),110)},
+ cocoa:{h:'The cocoa stand',p:'Heal up, or <b>toss a weak card</b> forever. A smaller deck draws your best cards more often.',a:()=>`<svg width="90" height="62" viewBox="0 0 64 44">${ART.cocoa}</svg>`},
+ soak:{h:'Soaked!',p:'A soaked kid takes <b>+50% from every throw</b> for 2 turns. Soak first, then throw.',a:()=>`<div class="minihand">${cardHtml('slush',0,'',1)}</div>`}
+};
+function checkTips(){
+ if(S.pop)return;
+ if(S.scr==='fight'&&S.intro>=0){S.pop={intro:1};return}
+ if(S.tut>=0)return;
+ const want=[];
+ if(S.scr==='fight'&&S.f){const f=S.f,m=move();
+  if(f.id==='max')want.push('max');if(f.id==='elf')want.push('elf');if(m.k==='wind')want.push('wind');
+  if(f.hand.some(id=>CARDS[id].t==='xmas'))want.push('xmas');if(f.e.wet>0)want.push('soak')}
+ if(S.scr==='reward')want.push('reward');
+ if(S.scr==='map'&&S.relics.length)want.push('relic');
+ if(S.scr==='cocoa')want.push('cocoa');
+ const k=want.find(k=>!seen(k));if(k)S.pop={k};
+}
+function popHtml(){
+ if(!S.pop)return '';
+ if(S.pop.intro){const sl=introSlides(),i=S.intro,o=sl[i];
+  return `<div class="popw"><div class="popc"><div class="popa">${o.a}</div><h3>${o.h}</h3><p>${o.p}</p><div class="dots">${sl.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="trow c">${i>0?'<button class="btn small alt" id="pback">Back</button>':''}<button class="btn small" id="pok">${i<sl.length-1?'Next':'Let\'s play'}</button></div></div></div>`}
+ const T=TIPS[S.pop.k];return `<div class="popw"><div class="popc"><span class="new">New</span><div class="popa">${T.a()}</div><h3>${T.h}</h3><p>${T.p}</p><div class="trow c"><button class="btn small" id="pok">Got it</button></div></div></div>`;
+}
+function bindPop(){
+ const ok=$('#pok');if(!ok)return;
+ ok.onclick=()=>{if(S.pop.intro){if(S.intro<introSlides().length-1){S.intro++}else{S.intro=-1;S.pop=null}}else{markSeen(S.pop.k);S.pop=null}render()};
+ const b=$('#pback');if(b)b.onclick=()=>{S.intro--;render()};
+ ok.focus();
+}
+let S;
+function freshRun(){
+ const d=new Date();const adv=d.getMonth()===11&&d.getDate()<=24?d.getDate():0;
+ S={v:2,tut:tutDone()?-1:0,intro:-1,pop:null,seen:seenGet(),scr:'start',hp:42,max:42,deck:['throw','throw','throw','throw','throw','wall','wall','wall','wall','slush'],relics:[],node:0,adv,f:null,reward:null,msg:''};
+}
+
+/* ---------- fight ---------- */
+function startFight(id){
+ const F=FOES[id];
+ S.f={id,e:{hp:F.hp,max:F.hp,block:0,str:0,wet:0,ii:0},draw:shuffle(S.deck.slice()),hand:[],disc:[],gone:[],block:S.relics.includes('carrot')?5:0,en:3,pow:0,dbl:0,played:[],last:null,firstHit:S.relics.includes('mittens'),tangle:0,turn:1,look:-1};
+ S.scr='fight';S.msg='';
+ if(S.tut>=0&&id==='pip'){S.intro=0;const want=['wall','throw','throw','slush','throw'];want.forEach(w=>{const k=S.f.draw.indexOf(w);if(k>=0)S.f.draw.splice(k,1)});S.f.hand=want.filter(w=>S.deck.includes(w));drawN(5-S.f.hand.length)}else{if(S.tut>=0)S.tut=-1;drawN(5)}
+ render();
+}
+function drawN(n){const f=S.f;for(let i=0;i<n;i++){if(!f.draw.length){f.draw=shuffle(f.disc);f.disc=[]}if(f.draw.length)f.hand.push(f.draw.pop())}}
+function move(){const F=FOES[S.f.id];return F.moves[S.f.e.ii%F.moves.length]}
+function moveText(m){const s=S.f.e.str;switch(m.k){
+ case'atk':return m.blk?`Throw ${m.n+s}, then hides behind a wall`:m.big?`GIANT snowball ${m.n+s}`:`Throw ${m.n+s}`;
+ case'multi':return `Throw ${m.n+s} × ${m.x}`;
+ case'buff':return `Packing snow: his throws +${m.n} from now on`;
+ case'coal':return `Sneaks ${m.n} coal into your deck`;
+ case'tangle':return `Ribbon trap: draw 1 fewer`;
+ case'wind':return `Rolling a giant snowball…`;
+ case'rest':return `Catching breath: no throw`}}
+function incoming(m){const s=S.f.e.str;return m.k==='atk'?m.n+s:m.k==='multi'?(m.n+s)*m.x:0}
+function icon(k){
+ if(k==='atk'||k==='multi')return '<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#e8f2f8" stroke="#8fb3c7" stroke-width="2"/><circle cx="9" cy="10" r="3" fill="#fff"/></svg>';
+ if(k==='buff')return '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 L22 15 H16 V23 H10 V15 H4Z" fill="#ffc93c"/></svg>';
+ if(k==='coal')return '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 16 L9 7 L18 6 L23 14 L17 22 L8 21Z" fill="#333"/><path d="M9 9 L14 8" stroke="#777" stroke-width="2"/></svg>';
+ if(k==='tangle')return '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 13 C5 3 3 12 13 13 C23 3 23 12 13 13 L8 23 M13 13 L18 23" stroke="#d8343f" stroke-width="3" fill="none"/></svg>';
+ return '<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="14" r="10" fill="#fff" stroke="#d8343f" stroke-width="2"/><path d="M8 14 A5 5 0 0 1 18 14" stroke="#8fb3c7" stroke-width="2" fill="none"/></svg>';
+}
+function hitEnemy(base){
+ const f=S.f,e=f.e;let d=base+f.pow;
+ if(f.firstHit){d+=4;f.firstHit=false}
+ if(f.dbl){d*=2}
+ if(e.wet>0)d=Math.floor(d*1.5);
+ const b=Math.min(e.block,d);e.block-=b;d-=b;e.hp=Math.max(0,e.hp-d);return d;
+}
+function play(i){
+ const f=S.f;if(!f||f.e.hp<=0)return;const id=f.hand[i];const c=CARDS[id];
+ const ts=tutStep();if(ts&&!ts.free){if(!ts.card){S.msg=ts.end?'Tap the glowing End turn button.':'Tap Next to keep going.';render();return}if(id!==ts.card){S.msg='Try the glowing card first.';render();return}tutAdvance()}
+ if(c.c<0){S.msg='Coal can\'t be played. It just takes up room in your hand.';render();return}
+ if(c.c>f.en){S.msg=`Not enough snow: ${c.n} costs ${c.c}.`;render();return}
+ f.en-=c.c;f.hand.splice(i,1);f.look=-1;let total=0;
+ if(c.d){const n=c.hits||1;for(let k=0;k<n;k++)total+=hitEnemy(c.d);f.dbl=0}
+ if(c.fromBlock){total+=hitEnemy(Math.max(0,f.block-f.pow));f.dbl=0}
+ if(c.wet)f.e.wet=c.wet;
+ if(c.b)f.block+=c.b;
+ if(c.draw)drawN(c.draw);
+ if(c.dbl)f.dbl=1;
+ if(c.heal)S.hp=Math.min(S.max,S.hp+c.heal);
+ if(c.pow)f.pow+=c.pow;
+ (c.once?f.gone:f.disc).push(id);f.played.push(id);
+ S.msg=c.d||c.fromBlock?`${c.n}: ${total} damage${f.e.wet>0?' (soaked!)':''}.`:c.b?`You have ${f.block} block. It melts at the start of your next turn.`:c.dbl?'Jingle bells! Your next throw this turn hits double.':c.pow?`Throws now +${f.pow} for the rest of this fight.`:`${c.n} played.`;
+ render();
+ if(c.d||c.fromBlock)throwFx(total);
+ if(f.e.hp<=0)setTimeout(winFight,reduce?0:450);
+}
+function endTurn(){
+ const f=S.f;if(!f||f.e.hp<=0)return;const e=f.e;const ts=tutStep();if(ts&&!ts.end&&!ts.free){S.msg=ts.card?'Play the glowing card first.':'Tap Next to keep going.';render();return}if(ts)tutAdvance();
+ f.disc.push(...f.hand);f.hand=[];f.dbl=0;
+ const m=move();f.last={played:f.played.slice(),m:{...m},str:e.str};f.played=[];e.block=0;let lost=0,msg='';
+ const hitMe=n=>{const b=Math.min(f.block,n);f.block-=b;S.hp=Math.max(0,S.hp-(n-b));lost+=n-b};
+ if(m.k==='atk'){hitMe(m.n+e.str);if(m.blk)e.block=m.blk;msg=`${FOES[f.id].n} threw ${m.n+e.str}. You lost ${lost} health.`}
+ if(m.k==='multi'){for(let k=0;k<m.x;k++)hitMe(m.n+e.str);msg=`${FOES[f.id].n} threw ${m.x} snowballs. You lost ${lost} health.`}
+ if(m.k==='buff'){e.str+=m.n;msg=`${FOES[f.id].n} packed the snow harder: throws +${e.str}.`}
+ if(m.k==='coal'){for(let k=0;k<m.n;k++)f.disc.push('coal');msg=`${m.n} coal went into your discard pile. They will clog your hand later.`}
+ if(m.k==='tangle'){f.tangle=1;msg='Tangled in ribbon: you draw 1 fewer card this turn.'}
+ if(m.k==='rest'){msg=`${FOES[f.id].n} caught their breath. No snowball this time.`}
+ if(m.k==='wind'){msg='The elf is rolling a giant snowball. Look at the bubble: block it next turn!'}
+ if(e.wet>0)e.wet--;
+ e.ii++;f.turn++;f.block=0;f.en=3;
+ if(S.hp<=0){S.scr='lose';render();return}
+ drawN(5-f.tangle);f.tangle=0;S.msg=msg;render();
+ banner(`${FOES[f.id].n}'s turn`,msg);
+ if(m.k==='atk'||m.k==='multi')hitMeFx(lost,m.k==='multi'?m.x:1);
+}
+function winFight(){
+ if(S.tut>=0){S.tut=-1;try{localStorage.setItem('sbTutDone2','1')}catch(e){}}
+ if(S.relics.includes('jumper'))S.hp=Math.min(S.max,S.hp+5);
+ const id=S.f.id;S.f=null;S.node++;
+ if(id==='elf'){S.scr='win';render();return}
+ const opts=shuffle(POOL.slice()).slice(0,3);
+ let relic=null;if(id==='max'){const left=Object.keys(RELICS).filter(r=>!S.relics.includes(r));relic=left.length?left[rnd(left.length)]:null}
+ S.reward={opts,relic};S.scr='reward';render();
+}
+function plan(){
+ const f=S.f,m=move(),inc=incoming(m);let en=f.en,blk=f.block,pow=f.pow,hand=f.hand.map((id,i)=>({id,i,c:CARDS[id]})).filter(o=>o.c.c>=0);
+ const out=[],use=o=>{out.push(o);en-=o.c.c;hand=hand.filter(h=>h!==o)};
+ hand.filter(o=>o.c.c===0&&o.c.draw).forEach(use);
+ const atkVal=o=>(o.c.d?(o.c.d+pow)*(o.c.hits||1):o.c.fromBlock?blk:0);
+ const atks=()=>hand.filter(o=>(o.c.d||o.c.fromBlock)&&o.c.c<=en).sort((a,b)=>atkVal(b)/Math.max(1,b.c.c)-atkVal(a)/Math.max(1,a.c.c));
+ // can we knock them out this turn?
+ let tmp=en,dmg=0;for(const o of atks()){if(o.c.c<=tmp){tmp-=o.c.c;dmg+=atkVal(o)}}
+ const lethal=dmg>=f.e.hp+f.e.block;
+ if(!lethal&&m.k==='wind'){}
+ else if(!lethal){let need=Math.max(0,inc-blk);
+  const defs=hand.filter(o=>o.c.b).sort((a,b)=>b.c.b/Math.max(1,b.c.c)-a.c.b/Math.max(1,a.c.c));
+  for(const o of defs){if(need<=0)break;if(o.c.c<=en){use(o);blk+=o.c.b;need-=o.c.b}}
+  const heal=hand.find(o=>o.c.heal&&o.c.c<=en&&S.hp<S.max*.6);if(heal)use(heal);}
+ const pk=hand.find(o=>o.c.pow&&o.c.c<=en&&en>=2);if(pk&&!lethal){use(pk);pow+=pk.c.pow}
+ const bells=hand.find(o=>o.c.dbl&&o.c.c<en&&atks().some(a=>a!==o&&a.c.c<=en-o.c.c));if(bells)use(bells);
+ for(const o of atks()){if(o.c.c<=en)use(o)}
+ return {steps:out,lethal,inc};
+}
+function timeline(played,m,done,name,str){
+ const n=Math.max(3,played.length);let h='';
+ for(let k=0;k<n;k++){const id=played[k];h+=id?`<span class="slot on"><svg viewBox="0 0 64 44">${ART[id]}</svg><b>${k+1}</b></span>`:`<span class="slot"><b>${k+1}</b></span>`}
+ const mt=m.k==='atk'?`Throw ${m.n+(str||0)}`:m.k==='rest'?'Rest':m.k==='multi'?`${m.n+(str||0)}×${m.x}`:'1 move';
+ return `<div class="tl"><span class="who">You</span><span class="slots">${h}</span><span class="tlend">End<br>turn</span><span class="who">${name}</span><span class="slot them ${done?'on':''}">${icon(m.k)}<em>${mt}</em></span></div>`;
+}
+function tipText(short){
+ const f=S.f,m=move(),P=plan(),F=FOES[f.id];
+ const why=P.lethal?`You can knock ${F.n} out this turn!`:m.k==='wind'?`${F.n} is only getting ready, so attack now and save walls for next turn.`:P.inc>0&&f.block>=P.inc?`Your wall already covers ${F.n}'s ${P.inc}, so attack!`:P.inc>0?`${F.n} will throw ${P.inc}. Block it first, then attack.`:`${F.n} won't throw this turn, so attack!`;
+ const seq=P.steps.map((o,k)=>`<span class="pstep"><i>${k+1}</i>${o.c.n}</span>`).join('<span class="arr">→</span>');
+ if(short)return `<div class="plan"><b class="pl">Plan:</b>${seq||'nothing useful'}${seq?'<span class="arr">→</span>':''}<span class="pstep end">End turn</span></div>`;
+ return `<span class="order"><b class="on">Your turn</b><span class="arr">→</span><b>End turn</b><span class="arr">→</span><b>${F.n}'s turn</b></span>${why}<div class="plan">${seq||'No cards worth playing.'}${seq?'<span class="arr">→</span>':''}<span class="pstep end">End turn</span></div>`;
+}
+function tipTextOld(){
+ const f=S.f,m=move(),inc=incoming(m);
+ if(m.k==='wind')return `The elf is getting ready. <b>Next turn comes a giant snowball.</b> Hit hard now, save blocks for then.`;
+ if(inc>0){const gap=inc-f.block;return gap>0?`<b>${inc} damage is coming.</b> You have ${f.block} block. Build a wall, or hit hard and take ${gap}.`:`Your block covers the ${inc} coming. Everything else can attack!`}
+ return `No throw coming this turn. <b>Safe to attack</b> with everything.`;
+}
+
+/* ---------- art ---------- */
+Object.assign(FOES.pip,{coat:'#3d9be9',hat:'#ffc93c',band:'#d8343f',mitt:'#d8343f',scarf:'#d8343f',hair:'#6b3d22',scale:.94});
+Object.assign(FOES.max,{coat:'#7b4fd0',hat:'#8a5a33',band:'#efe3cf',mitt:'#3ccf8e',scarf:'#3ccf8e',hair:'#2b1a12',grump:1,trapper:1,scale:1.1});
+Object.assign(FOES.elf,{coat:'#2f9e5b',hat:'#d8343f',band:'#fff',mitt:'#d8343f',scarf:'#fff',hair:'#c9772f',grump:1,elf:1,scale:1});
+let seed=7;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
+const LIGHTS=['#ff5a5f','#ffd23f','#4ce0a0','#6cc4ff'];
+const ballA=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#c3d9e8"/><circle cx="${x-r*.18}" cy="${y-r*.18}" r="${r*.8}" fill="#fff"/>`;
+const PINE=`<symbol id="pine" viewBox="0 0 60 92"><path d="M30 2 L50 34 H40 L56 58 H44 L60 84 H0 L16 58 H4 L20 34 H10Z" fill="#17573f"/><path d="M30 2 L50 34 H40 L56 58 H44 L60 84 H30Z" fill="#0e3d2d"/><path d="M30 2 L38 15 Q30 19 22 15Z M17 36 Q30 42 43 36 L40 32 Q30 36 20 32Z M7 60 Q30 67 53 60 L50 56 Q30 61 10 56Z" fill="#f4f8fb"/><rect x="26" y="84" width="8" height="8" fill="#4a2f22"/></symbol>`;
+function scene(){
+ seed=11;let stars='';for(let i=0;i<46;i++)stars+=`<circle cx="${(sr()*400).toFixed(1)}" cy="${(sr()*118).toFixed(1)}" r="${(sr()*1.2+.4).toFixed(1)}" fill="#fff" opacity="${(.35+sr()*.6).toFixed(2)}"/>`;
+ let roof='';for(let i=0;i<10;i++)roof+=`<circle cx="${38+i*7.6}" cy="${135-Math.abs(i-4.5)*5.3}" r="2.4" fill="${LIGHTS[i%4]}"/>`;
+ let tl='';for(let i=0;i<20;i++){const y=104+sr()*70,half=(y-88)*.4;tl+=`<circle cx="${(330+(sr()*2-1)*half).toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${LIGHTS[i%4]}"/>`}
+ let far='';[[4,104,.5],[52,110,.45],[150,112,.4],[214,106,.45],[372,108,.5]].forEach(([x,y,o])=>far+=`<use href="#pine" x="${x}" y="${y}" width="28" height="44" opacity="${o}"/>`);
+ return `<svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1c38"/><stop offset=".65" stop-color="#1d4a73"/><stop offset="1" stop-color="#3f7fa6"/></linearGradient>
+ <radialGradient id="moon"><stop offset=".42" stop-color="#fff6d8"/><stop offset=".47" stop-color="#fff6d855"/><stop offset="1" stop-color="#fff6d800"/></radialGradient>
+ <radialGradient id="warm"><stop offset="0" stop-color="#ffcf6baa"/><stop offset="1" stop-color="#ffcf6b00"/></radialGradient>
+ <linearGradient id="snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d6e6f1"/></linearGradient>${PINE}</defs>
+ <rect width="400" height="260" fill="url(#sky)"/>${stars}<circle cx="60" cy="44" r="46" fill="url(#moon)"/>
+ <path d="M0 150 Q70 120 140 140 T270 132 T400 142 V260 H0Z" fill="#8fb1c9"/>${far}
+ <path d="M0 172 Q90 148 200 164 T400 158 V260 H0Z" fill="#c4d9e8"/>
+ <g><rect x="40" y="136" width="66" height="44" fill="#8b4a33"/><rect x="73" y="136" width="33" height="44" fill="#6e3826"/><rect x="88" y="104" width="9" height="20" fill="#5a2c1e"/><path d="M30 140 L73 108 L116 140 Z" fill="#eef5fa"/><path d="M30 140 L73 108 L73 116 L36 142Z" fill="#fff"/><path d="M30 140 H116" stroke="#9db8cb" stroke-width="2"/>${roof}
+ <circle cx="58" cy="156" r="16" fill="url(#warm)"/><rect x="50" y="148" width="16" height="15" rx="2" fill="#ffd36b"/><path d="M58 148 V163 M50 155.5 H66" stroke="#8b4a33" stroke-width="2"/><rect x="84" y="152" width="13" height="28" rx="2" fill="#4a2618"/><circle cx="94" cy="166" r="1.5" fill="#ffc93c"/></g>
+ <g><path d="M330 82 L352 122 H342 L362 156 H350 L372 190 H288 L310 156 H298 L318 122 H308Z" fill="#17573f"/><path d="M330 82 L352 122 H342 L362 156 H350 L372 190 H330Z" fill="#0e3d2d"/>${tl}<rect x="324" y="190" width="12" height="10" fill="#4a2f22"/><path d="M330 70 l3.5 7.5 8 .8 -6 5.4 1.8 8 -7.3 -4.2 -7.3 4.2 1.8 -8 -6 -5.4 8 -.8Z" fill="#ffd23f"/><rect x="296" y="192" width="14" height="10" rx="2" fill="#d8343f"/><rect x="301" y="192" width="4" height="10" fill="#ffd23f"/><rect x="346" y="194" width="16" height="9" rx="2" fill="#3d9be9"/><rect x="352" y="194" width="4" height="9" fill="#fff"/></g>
+ <path d="M0 200 Q100 186 200 194 T400 190 V260 H0Z" fill="url(#snowg)"/><ellipse cx="120" cy="226" rx="70" ry="6" fill="#d6e6f1"/><ellipse cx="300" cy="240" rx="80" ry="7" fill="#d6e6f1"/>
+ <use href="#pine" x="-14" y="150" width="56" height="86"/><use href="#pine" x="364" y="160" width="50" height="78"/></svg>`;
+}
+function kid(F,pose,wall,held){
+ const C=F.coat,M=F.mitt,SK='#f7d0b0',s=F.scale||1;
+ const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#0004" stroke-width="17" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${C}" stroke-width="14" stroke-linecap="round"/>`;
+ const mitt=(x,y)=>`<circle cx="${x}" cy="${y}" r="8.5" fill="${M}"/><circle cx="${x-2.5}" cy="${y-2.5}" r="3" fill="#fff5"/>`;
+ let back='',arms='',item='';
+ if(pose==='roll'){back=ballA(136,146,32);arms=arm(56,116,44,144)+mitt(42,147)+arm(104,116,116,140)+mitt(118,142)}
+ else if(pose==='hold'){arms=arm(56,116,70,138)+arm(104,116,90,138);item=held==='coal'?`<path d="M70 132 L76 122 L88 121 L93 130 L86 140 L74 139Z" fill="#2b2b2b"/><path d="M76 125 L84 124" stroke="#666" stroke-width="2"/>`:held==='tangle'?`<rect x="68" y="122" width="24" height="18" rx="3" fill="#ffd23f"/><rect x="77" y="122" width="6" height="18" fill="#d8343f"/><path d="M80 122 C70 110 66 120 80 122 C94 110 98 120 80 122" stroke="#d8343f" stroke-width="3" fill="none"/>`:ballA(80,128,11);item+=mitt(70,139)+mitt(90,139)}
+ else{arms=arm(56,116,44,142)+mitt(42,145)+arm(104,116,122,82)+mitt(124,78);item=ballA(128,62,13)}
+ const brows=F.grump?`<path d="M63 70 L76 74 M97 70 L84 74" stroke="#4a2f22" stroke-width="3.2" stroke-linecap="round"/>`:`<path d="M64 70 Q70 66 76 69 M84 69 Q90 66 96 70" stroke="#4a2f22" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ const mouth=F.grump?`<path d="M71 94 Q80 88 89 94" stroke="#5a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M70 89 Q80 100 90 89 Q80 93 70 89Z" fill="#7a2a2a"/><path d="M74 92 Q80 96 86 92" stroke="#ff9a9a" stroke-width="2" fill="none"/>`;
+ let hat;
+ if(F.elf)hat=`<path d="M52 68 Q56 30 92 18 Q122 8 136 30 Q120 24 110 36 Q104 50 108 68Z" fill="${F.hat}"/><path d="M92 18 Q122 8 136 30 Q120 24 110 36 Q104 50 108 68 H90Z" fill="#0002"/><rect x="48" y="60" width="64" height="13" rx="6.5" fill="#fff"/><circle cx="137" cy="32" r="6" fill="#ffc93c"/><circle cx="137" cy="34" r="1.6" fill="#8a5a12"/>`;
+ else if(F.trapper)hat=`<path d="M50 66 Q46 94 58 98 Q63 86 61 66Z M110 66 Q114 94 102 98 Q97 86 99 66Z" fill="#8a5a33"/><path d="M52 92 Q56 99 60 96 M108 92 Q104 99 100 96" stroke="#efe3cf" stroke-width="5" stroke-linecap="round"/><path d="M52 68 Q50 38 80 36 Q110 38 108 68Z" fill="#8a5a33"/><path d="M80 36 Q110 38 108 68 H80Z" fill="#0002"/><rect x="47" y="58" width="66" height="14" rx="7" fill="#efe3cf"/>`;
+ else hat=`<path d="M52 68 Q50 40 80 38 Q110 40 108 68Z" fill="${F.hat}"/><path d="M80 38 Q110 40 108 68 H80Z" fill="#0002"/><path d="M56 52 Q80 45 104 52 M54 44 Q80 37 106 44" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/><rect x="49" y="60" width="62" height="13" rx="6.5" fill="${F.band}"/>${ballA(80,36,10)}`;
+ const ears=F.elf?`<path d="M56 78 L34 62 L58 90Z M104 78 L126 62 L102 90Z" fill="${SK}"/><path d="M56 80 L40 67 L57 86Z M104 80 L120 67 L103 86Z" fill="#f0a98f"/>`:'';
+ const fort=wall?`<g><path d="M22 184 V150 Q22 140 34 140 H126 Q138 140 138 150 V184Z" fill="#f7fbfd"/><path d="M22 172 H138 V184 H22Z" fill="#d6e6f1"/><path d="M22 156 H138 M48 140 V156 M80 140 V156 M112 140 V156 M34 156 V172 M64 156 V172 M96 156 V172 M126 156 V172" stroke="#bcd2e2" stroke-width="2.2"/><path d="M24 142 Q34 134 44 141 Q56 133 68 141 Q80 133 92 141 Q104 133 116 141 Q128 134 136 142" fill="#fff"/></g>`:'';
+ return `<svg class="kid" width="190" height="200" viewBox="-6 6 172 186" aria-hidden="true"><defs><clipPath id="kr"><rect x="80" y="0" width="100" height="200"/></clipPath></defs>
+ <ellipse cx="80" cy="184" rx="50" ry="7" fill="#6f93ad55"/><g transform="translate(80 184) scale(${s}) translate(-80 -184)">${back}
+ <path d="M56 168 h22 v10 q0 6 -6 6 h-18 q-5 0 -5 -6Z M82 168 h22 v10 q0 6 -5 6 h-17Z" fill="#3b2a25"/><rect x="60" y="152" width="40" height="20" rx="6" fill="#243552"/>
+ <path d="M50 160 Q44 112 80 104 Q116 112 110 160 Q80 168 50 160Z" fill="${C}"/><path d="M50 160 Q44 112 80 104 Q116 112 110 160 Q80 168 50 160Z" fill="#071a2c" opacity=".2" clip-path="url(#kr)"/><path d="M54 154 Q50 116 78 107" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/><path d="M52 132 Q80 139 108 132 M51 147 Q80 154 109 147" stroke="#0002" stroke-width="2" fill="none"/><path d="M80 110 V164" stroke="#0003" stroke-width="2"/>
+ ${ears}<circle cx="80" cy="76" r="27" fill="${SK}"/><circle cx="80" cy="76" r="27" fill="#c98d6a" opacity=".22" clip-path="url(#kr)"/>
+ <path d="M58 70 Q64 80 70 70 Q76 80 82 70 Q88 80 94 70 Q100 80 103 70 L102 64 H58Z" fill="${F.hair}"/>
+ ${brows}<ellipse cx="70" cy="80" rx="3.6" ry="4.4" fill="#2b1c18"/><ellipse cx="90" cy="80" rx="3.6" ry="4.4" fill="#2b1c18"/><circle cx="71.3" cy="78.4" r="1.4" fill="#fff"/><circle cx="91.3" cy="78.4" r="1.4" fill="#fff"/>
+ <circle cx="63" cy="88" r="5" fill="#f08a80" opacity=".55"/><circle cx="97" cy="88" r="5" fill="#f08a80" opacity=".55"/><ellipse cx="80" cy="85" rx="3.4" ry="2.6" fill="#eba58a"/>${mouth}${hat}
+ <rect x="57" y="100" width="46" height="13" rx="6.5" fill="${F.scarf}"/><rect x="66" y="100" width="5" height="13" fill="#0002"/><rect x="86" y="100" width="5" height="13" fill="#0002"/><path d="M92 108 q13 16 5 34 l12 -3 q6 -18 -7 -32Z" fill="${F.scarf}"/>
+ ${arms}${item}</g>${fort}</svg>`;
+}
+const ART={
+ throw:`${ballA(36,24,13)}<path d="M6 16 H20 M4 25 H18 M8 34 H20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+ wall:`<path d="M6 40 V22 Q6 13 15 13 H49 Q58 13 58 22 V40Z" fill="#fff"/><path d="M6 33 H58 V40 H6Z" fill="#cfe0ec"/><path d="M6 26 H58 M22 13 V26 M42 13 V26 M14 26 V40 M32 26 V40 M50 26 V40" stroke="#b6cddd" stroke-width="2"/>`,
+ slush:`<circle cx="32" cy="21" r="13" fill="#79bff2"/><circle cx="29.5" cy="18.5" r="10" fill="#d2ecff"/><path d="M24 33 q1 7 2 0 M35 34 q1 8 2 0 M42 30 q1 5 2 0" stroke="#5aaeea" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+ cane:`<path d="M38 42 V18 A9 9 0 0 0 20 18 V22" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 42 V18 A9 9 0 0 0 20 18 V22" stroke="#e0313d" stroke-width="8" fill="none" stroke-dasharray="5 5"/>`,
+ bells:`<path d="M24 12 Q33 2 42 12" stroke="#2f9e5b" stroke-width="4" fill="none"/><g fill="#ffc93c"><path d="M13 32 Q13 15 24 12 Q35 15 35 32 L37 35 H11Z"/><path d="M31 32 Q31 15 42 12 Q53 15 53 32 L55 35 H29Z"/></g><path d="M24 12 Q35 15 35 32 L37 35 H24Z M42 12 Q53 15 53 32 L55 35 H42Z" fill="#d99a1a"/><circle cx="24" cy="37" r="3" fill="#a8700f"/><circle cx="42" cy="37" r="3" fill="#a8700f"/><circle cx="33" cy="7" r="4.5" fill="#d8343f"/>`,
+ flurry:`${ballA(16,28,9)}${ballA(33,17,9)}${ballA(50,28,9)}`,
+ igloo:`<path d="M8 40 A24 24 0 0 1 56 40Z" fill="#fff"/><path d="M32 16 A24 24 0 0 1 56 40 H32Z" fill="#dfeaf2"/><path d="M11 31 H53 M17 23 H47 M24 17 V23 M40 17 V23 M32 23 V31 M20 31 V40 M44 31 V40" stroke="#b6cddd" stroke-width="2"/><path d="M24 40 V35 A8 8 0 0 1 40 35 V40Z" fill="#2c4b68"/>`,
+ cocoa:`<path d="M24 9 q-4 -4 0 -8 M33 10 q-4 -4 0 -9" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><rect x="16" y="15" width="28" height="26" rx="6" fill="#d8343f"/><rect x="31" y="15" width="13" height="26" rx="6" fill="#0002"/><path d="M44 21 q10 0 10 8 t-10 8" stroke="#b72a34" stroke-width="4" fill="none"/><ellipse cx="30" cy="16" rx="14" ry="3.6" fill="#6b3a24"/><rect x="23" y="11" width="7" height="6" rx="2" fill="#fff"/><path d="M18 30 H42" stroke="#fff" stroke-width="3" stroke-dasharray="4 3" opacity=".8"/>`,
+ pack:`<circle cx="16" cy="24" r="10" fill="#d8343f"/><circle cx="48" cy="24" r="10" fill="#d8343f"/>${ballA(32,24,9)}<path d="M2 24 H6 M58 24 H62" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ icicle:`<path d="M4 7 H60" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M10 9 L15 34 L20 9Z M25 9 L31 42 L37 9Z M42 9 L47 30 L52 9Z" fill="#c4e8ff"/><path d="M31 9 L31 42 L37 9Z M15 9 V34 L20 9Z" fill="#8fcff7"/>`,
+ ginger:`<circle cx="32" cy="12" r="8" fill="#c77b3a"/><path d="M23 21 H41 L52 26 L48 32 L41 29 L43 43 L35 43 L32 35 L29 43 L21 43 L23 29 L16 32 L12 26Z" fill="#c77b3a"/><circle cx="29" cy="11" r="1.5" fill="#3b2a25"/><circle cx="35" cy="11" r="1.5" fill="#3b2a25"/><path d="M29 15 Q32 17 35 15" stroke="#fff" stroke-width="1.5" fill="none"/><circle cx="32" cy="26" r="1.8" fill="#fff"/><circle cx="32" cy="32" r="1.8" fill="#d8343f"/><path d="M15 27 L19 29 M49 27 L45 29" stroke="#fff" stroke-width="1.5"/>`,
+ sledge:`<path d="M4 16 H14 M2 24 H10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><rect x="16" y="17" width="38" height="9" rx="3" fill="#d8343f"/><rect x="16" y="17" width="38" height="3" rx="1.5" fill="#ff7a83"/><path d="M22 26 V33 M48 26 V33" stroke="#8a5a33" stroke-width="3"/><path d="M14 35 H54 Q62 35 60 27" stroke="#8a5a33" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+ coal:`<path d="M10 34 L16 22 L28 20 L34 30 L26 40 L14 40Z" fill="#2b2b2b"/><path d="M32 32 L38 16 L52 15 L58 28 L50 40 L36 40Z" fill="#3a3a3a"/><path d="M18 25 L25 24 M40 19 L49 19" stroke="#777" stroke-width="2"/>`
+};
+function cardHtml(id,i,extra,pick){const c=CARDS[id];const off=!pick&&S.f&&c.c>S.f.en;
+ return `<div class="card ${c.t} ${off||c.c<0?'off':''} ${extra||''}" tabindex="0" role="button" ${pick?`data-pick="${id}"`:`data-i="${i}"`} aria-label="${c.n}, costs ${c.c<0?'nothing, unplayable':c.c}. ${c.x}"><span class="art"><svg viewBox="0 0 64 44">${ART[id]}</svg></span>${c.c>=0?`<span class="c">${c.c}</span>`:''}<span class="t">${c.n}</span><span class="x">${c.x}</span></div>`}
+function giftSvg(c){return `<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="6" y="20" width="42" height="30" rx="4" fill="${c}"/><rect x="27" y="20" width="21" height="30" fill="#0002"/><rect x="4" y="14" width="46" height="10" rx="3" fill="${c}"/><rect x="23" y="14" width="8" height="36" fill="#ffc93c"/><path d="M27 14 C16 2 10 12 27 14 C44 2 38 12 27 14" stroke="#ffc93c" stroke-width="4" fill="none"/></svg>`}
+function snowLayer(){if(reduce)return '';let s='';for(let i=0;i<34;i++){const x=(i*37)%100,dur=6+(i*7)%9,del=-(i*1.3)%9,sz=3+(i%4);s+=`<i style="left:${x}%;animation-duration:${dur}s;animation-delay:${del}s;width:${sz}px;height:${sz}px"></i>`}return `<div class="snow">${s}</div>`}
+function chips(){return `<div class="chips"><span class="chip">Health ${S.hp}/${S.max}</span><span class="chip">Deck ${S.deck.length}</span>${S.relics.map(r=>`<span class="chip gold" title="${RELICS[r].x}">${RELICS[r].n}</span>`).join('')}</div>`}
+function mapHtml(){
+ const P=[[46,118],[134,66],[226,112],[314,58]];
+ const icons=[
+  `<rect x="-14" y="-12" width="28" height="20" fill="#8b4a33"/><path d="M-19 -10 L0 -26 L19 -10Z" fill="#fff"/><rect x="-6" y="-6" width="8" height="8" fill="#ffd36b"/>`,
+  `<path d="M-20 8 V-6 Q-20 -12 -14 -12 H14 Q20 -12 20 -6 V8Z" fill="#fff" stroke="#b6cddd" stroke-width="2"/><path d="M-20 -2 H20 M-6 -12 V-2 M8 -12 V-2" stroke="#b6cddd" stroke-width="2"/><rect x="-2" y="-30" width="2" height="18" fill="#5a3a22"/><path d="M0 -30 L12 -26 L0 -22Z" fill="#7b4fd0"/>`,
+  `<rect x="-16" y="-8" width="32" height="16" rx="2" fill="#8b4a33"/><path d="M-20 -10 H20 L16 -22 H-16Z" fill="#d8343f"/><path d="M-12 -22 V-10 M-4 -22 V-10 M4 -22 V-10 M12 -22 V-10" stroke="#fff" stroke-width="3"/><rect x="-4" y="-5" width="8" height="9" rx="2" fill="#fff"/>`,
+  `<path d="M0 -34 L14 -10 H8 L18 8 H-18 L-8 -10 H-14Z" fill="#17573f"/><circle cx="-6" cy="-6" r="2" fill="#ff5a5f"/><circle cx="6" cy="0" r="2" fill="#ffd23f"/><circle cx="2" cy="-16" r="2" fill="#6cc4ff"/><path d="M0 -40 l2 4 4 .5 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -.5Z" fill="#ffd23f"/>`];
+ const path=`M${P.map(p=>p.join(' ')).join(' L')}`;
+ const here=P[Math.min(S.node,3)];
+ return `<div class="map"><svg viewBox="0 0 360 150" aria-hidden="true"><rect width="360" height="150" rx="16" fill="#f4f9fc"/><ellipse cx="90" cy="140" rx="120" ry="14" fill="#e3eef5"/><ellipse cx="280" cy="136" rx="110" ry="12" fill="#e3eef5"/><path d="${path}" stroke="#9db8cb" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>${P.map((p,i)=>`<g transform="translate(${p[0]} ${p[1]})" opacity="${i<S.node?.5:1}">${icons[i]}</g>`).join('')}<g transform="translate(${here[0]+22} ${here[1]-20})"><path d="M0 18 Q-12 4 -8 -4 A9 9 0 1 1 8 -4 Q12 4 0 18Z" fill="#d8343f"/><circle cx="0" cy="-5" r="4" fill="#fff"/></g></svg>
+ <div class="stops">${ROUTE.map((r,i)=>`<span class="${i<S.node?'done':i===S.node?'now':''}">${r.l}</span>`).join('')}</div></div>`;
+}
+function pose(m){return m.k==='atk'||m.k==='multi'?'throw':m.k==='wind'?'roll':'hold'}
+function fly(x0,y0,x1,y1,size,dur){if(reduce)return Promise.resolve();const fx=$('#fx');if(!fx)return Promise.resolve();
+ const b=document.createElement('div');b.className='ball';b.style.width=b.style.height=size+'px';fx.appendChild(b);
+ const mx=(x0+x1)/2,my=Math.min(y0,y1)-70;
+ return new Promise(res=>{b.animate([{transform:`translate(${x0}px,${y0}px) scale(1.3)`},{transform:`translate(${mx}px,${my}px) scale(1)`},{transform:`translate(${x1}px,${y1}px) scale(.8)`}],{duration:dur,easing:'cubic-bezier(.3,.6,.6,1)'}).onfinish=()=>{b.remove();res()}})}
+function splat(x,y,txt,col){const fx=$('#fx');if(!fx)return;
+ if(!reduce)for(let k=0;k<10;k++){const p=document.createElement('div');p.className='flake';p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);const a=k/10*Math.PI*2,d=26+Math.random()*24;
+  p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.3)`,opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>p.remove()}
+ const pop=document.createElement('div');pop.className='pop';pop.style.color=col;pop.textContent=txt;pop.style.left=(x+16)+'px';pop.style.top=(y-46)+'px';fx.appendChild(pop);
+ if(!reduce)pop.animate([{opacity:1,transform:'translateY(0) scale(1.2)'},{opacity:0,transform:'translateY(-34px) scale(1)'}],{duration:950,fill:'forwards'});
+ setTimeout(()=>pop.remove(),1000)}
+function pts(){const r=app.getBoundingClientRect(),k=$('#foe .kid'),me=$('.me');if(!k||!me)return null;const kr=k.getBoundingClientRect(),mr=me.getBoundingClientRect();
+ return {r,ex:kr.left-r.left+kr.width/2,ey:kr.top-r.top+kr.height*.5,px:r.width/2,py:mr.top-r.top+mr.height/2}}
+function throwFx(dmg){const p=pts();if(!p)return;fly(p.px,p.py+40,p.ex,p.ey,26,360).then(()=>{splat(p.ex,p.ey,dmg?`-${dmg}`:'Blocked!',dmg?'#d8343f':'#3d9be9');shake('#foe .kid')})}
+function hitMeFx(lost,n){const p=pts();if(!p)return;let chain=Promise.resolve();
+ for(let k=0;k<n;k++)chain=chain.then(()=>fly(p.ex+20,p.ey-40,p.px+(k*30-15),p.py,24,340));
+ chain.then(()=>{splat(p.px,p.py,lost?`-${lost}`:'Blocked!',lost?'#d8343f':'#3d9be9');shake('.me');if(lost&&!reduce)app.animate([{boxShadow:'inset 0 0 0 0 #d8343f00'},{boxShadow:'inset 0 0 0 10px #d8343f88'},{boxShadow:'inset 0 0 0 0 #d8343f00'}],{duration:450})})}
+function banner(h,t){const fx=$('#fx');if(!fx)return;const b=document.createElement('div');b.className='banner';b.innerHTML=`<b>${h}</b><span>${t}</span>`;fx.appendChild(b);
+ b.animate([{opacity:0,transform:'translate(-50%,-40%) scale(.9)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.12},{opacity:1,offset:.8},{opacity:0}],{duration:reduce?1800:2200,fill:'forwards'}).onfinish=()=>b.remove()}
+function shake(sel){const el=document.querySelector(sel);if(!el||reduce)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function wallIcon(n){return `<span class="wallc ${n?'on':''}"><svg width="30" height="22" viewBox="0 0 64 44"><path d="M4 42 V20 Q4 10 14 10 H50 Q60 10 60 20 V42Z" fill="#fff"/><path d="M4 26 H60 M22 10 V26 M42 10 V26 M14 26 V42 M32 26 V42 M50 26 V42" stroke="#9fbcd0" stroke-width="3"/></svg>${n}</span>`}
+
+
+function screen(inner){return `<div class="bg">${scene()}</div>${snowLayer()}<div class="pane">${inner}</div><div class="fx" id="fx"></div>`}
+function render(){
+ renderScreen();checkTips();if(S.pop){app.insertAdjacentHTML('beforeend',popHtml());bindPop()}
+}
+function renderScreen(){
+ app.className=S.scr==='fight'?'fight':'sky';
+ if(S.scr==='start'){
+  const advTxt=S.adv?`Advent present no. ${S.adv}`:'A present under the tree';
+  app.innerHTML=screen(`<div class="head"><h2>Christmas Eve in the park</h2><p>Three snowball fights stand between you and the big Christmas tree. Every kid shows what they will throw next, so you can always plan.</p></div>${mapHtml()}<div class="gift">${giftSvg('#d8343f')}<div><b>${advTxt}</b><br>Open it to start with a lucky item.</div></div><div class="row"><button class="btn" id="open">Open the present</button>${S.tut<0?'<button class="btn alt" id="replay">Replay tutorial</button>':''}</div>`);
+  const rp=$('#replay');if(rp)rp.onclick=()=>{S.tut=0;S.seen=[];try{localStorage.removeItem('sbSeen')}catch(e){}rp.remove()};
+  $('#open').onclick=()=>{const keys=Object.keys(RELICS);const r=keys[((S.adv||rnd(24)+1)-1)%keys.length];gainRelic(r);S.scr='map';S.msg=`You found the ${RELICS[r].n}: ${RELICS[r].x.toLowerCase()}.`;render()};
+  return;
+ }
+ if(S.scr==='map'){
+  const r=ROUTE[S.node];
+  app.innerHTML=screen(`<div class="head"><h2>${r.t==='fight'?`Next: ${FOES[r.f].n}`:'A cocoa stand!'}</h2>${S.msg?`<p>${S.msg}</p>`:''}</div>${mapHtml()}${chips()}<div class="row"><button class="btn" id="go">${r.t==='fight'?'Start the fight':'Stop for cocoa'}</button></div>`);
+  $('#go').onclick=()=>{S.msg='';if(r.t==='fight')startFight(r.f);else{S.scr='cocoa';render()}};
+  return;
+ }
+ if(S.scr==='reward'){
+  const R=S.reward;
+  app.innerHTML=screen(`<div class="head"><h2>You won! Unwrap a present</h2><p>Pick one card for your deck, or skip. A smaller deck draws your best cards more often.</p></div>${R.relic?`<div class="gift">${giftSvg('#2f9e5b')}<div><b>Bonus for beating Big Max</b><br><span class="relic">${RELICS[R.relic].n}</span> ${RELICS[R.relic].x}</div></div>`:''}<div class="hand pick">${R.opts.map(id=>cardHtml(id,0,'',1)).join('')}</div><div class="row"><button class="btn alt" id="skip">Skip</button></div>`);
+  const take=id=>{if(R.relic)gainRelic(R.relic);if(id)S.deck.push(id);S.msg=id?`${CARDS[id].n} added to your deck.`:'Skipped. Your deck stays lean.';S.reward=null;S.scr='map';render()};
+  app.querySelectorAll('[data-pick]').forEach(b=>{b.onclick=()=>take(b.dataset.pick);b.onkeydown=e=>{if(e.key==='Enter')take(b.dataset.pick)}});
+  $('#skip').onclick=()=>take(null);
+  return;
+ }
+ if(S.scr==='cocoa'){
+  const heal=Math.round(S.max*.3);
+  const counts={};S.deck.forEach(id=>counts[id]=(counts[id]||0)+1);
+  app.innerHTML=screen(`<div class="head"><h2>The cocoa stand</h2><p>Warm up, or throw one weak card out of your deck before the boss.</p></div><div class="gift"><svg width="54" height="54" viewBox="0 0 64 44" aria-hidden="true">${ART.cocoa}</svg><div>${chips()}</div></div><div class="row"><button class="btn" id="heal">Drink cocoa: heal ${heal}</button></div><div class="list"><b>Or toss one card into the snow:</b>${Object.keys(counts).map(id=>`<button class="btn alt" data-rm="${id}">${CARDS[id].n} ×${counts[id]}: ${CARDS[id].x}</button>`).join('')}</div>`);
+  $('#heal').onclick=()=>{S.hp=Math.min(S.max,S.hp+heal);S.node++;S.msg=`Warm again: health ${S.hp}/${S.max}.`;S.scr='map';render()};
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.deck.splice(S.deck.indexOf(b.dataset.rm),1);S.node++;S.msg=`${CARDS[b.dataset.rm].n} tossed into the snow.`;S.scr='map';render()});
+  return;
+ }
+ if(S.scr==='win'||S.scr==='lose'){
+  const w=S.scr==='win';
+  app.innerHTML=screen(`<div class="head"><h2>${w?'Merry Christmas! You reached the tree':'Snowed under'}</h2><p>${w?'You beat the Grumpy Elf. In the real game this ends act 1, and the frozen lake comes next.':'Try again: watch the bubble above each kid and build walls before the big throws.'}</p></div>${mapHtml()}<div class="row"><button class="btn" id="again">Play again</button></div>`);
+  $('#again').onclick=()=>{freshRun();render()};
+  return;
+ }
+ const f=S.f,F=FOES[f.id],e=f.e,m=move();
+ app.innerHTML=`<div class="foe" id="foe">${scene()}${snowLayer()}<div class="bar">${chips()}<span class="chip">Turn ${f.turn}</span></div>
+ <div class="cap">${F.n}'s next move · 1 per turn</div><div class="intent ${m.big||m.k==='wind'?'big':''}">${icon(m.k)}<span>${moveText(m)}</span></div>${kid(F,pose(m),e.block>0,m.k)}
+ <div class="plate"><div class="nm">${F.n} <span>${F.sub}</span></div><div class="hp"><i style="width:${e.hp/e.max*100}%"></i><em>${e.hp}/${e.max}</em></div><div class="tags">${e.block?`<span>Wall ${e.block}</span>`:''}${e.wet?`<span class="wet">Soaked ${e.wet}</span>`:''}${e.str?`<span class="str">Throws +${e.str}</span>`:''}</div></div></div>
+ <div class="me"><div class="who"><b>You</b><div class="hp mine"><i style="width:${S.hp/S.max*100}%"></i><em>${S.hp}/${S.max}</em></div></div>${wallIcon(f.block)}<div class="tags">${f.pow?`<span class="str">Throws +${f.pow}</span>`:''}${f.dbl?'<span class="str">Next throw ×2</span>':''}</div></div>
+ ${tutStep()?`<div class="tip coach"><span class="step">Tutorial ${S.tut+1} of ${TUT.length}</span>${S.tut===6&&S.f.last?`<div class="tlcap">Last turn, in order:</div>${timeline(S.f.last.played,S.f.last.m,1,FOES[S.f.id].n,S.f.last.str)}`:S.tut>=2?`<div class="tlcap">This turn: your cards go first, then ${FOES[S.f.id].n}'s 1 move</div>${timeline(S.f.played,move(),0,FOES[S.f.id].n,S.f.e.str)}`:''}${S.msg&&S.tut===TUT.length-1?S.msg+'<br>':''}${tutStep().t}${S.msg&&S.tut<TUT.length-1&&!/glowing|Next/.test(S.msg)?'':S.msg&&/glowing|Next/.test(S.msg)?`<br><em>${S.msg}</em>`:''}${tutStep().free?'<div class="sub">'+tipText(1)+'</div>':''}${tutStep().next?'<div class="trow"><button class="btn small" id="tnext">Next</button><button class="btn small alt" id="tskip">Skip tutorial</button></div>':''}</div>`:`<div class="tip">${S.msg?S.msg+'<br>':''}${tipText()}</div>`}
+ <div class="hand" id="hand">${f.hand.map((id,i)=>cardHtml(id,i,f.look===i?'look':'')).join('')}</div>
+ <div class="actions"><span class="en"><i>${f.en}</i><span>snow left<small>You get 3 every turn</small></span></span><button class="btn" id="end">End turn</button></div><div class="fx" id="fx"></div>`;
+ $('#end').onclick=endTurn;
+ if(!tutStep()||tutStep().free){const P=plan();const cs=app.querySelectorAll('#hand .card');P.steps.forEach((o,k)=>{if(cs[o.i])cs[o.i].insertAdjacentHTML('beforeend',`<span class="pn">${k+1}</span>`)})}
+ const ts=tutStep();
+ if(ts){
+  if(ts.hl==='intent')$('.intent').classList.add('hl');
+  if(ts.hl==='hand')$('#hand').classList.add('hl');
+  if(ts.card){const cs=[...app.querySelectorAll('#hand .card')];const k=S.f.hand.indexOf(ts.card);cs.forEach((c,j)=>c.classList.add(j===k?'glow':'dim'));if(cs[k])cs[k].insertAdjacentHTML('beforeend','<span class="drag">Drag up</span>')}
+  else if(!ts.free)app.querySelectorAll('#hand .card').forEach(c=>c.classList.add('dim'));
+  if(ts.end)$('#end').classList.add('glow');
+  const n=$('#tnext');if(n)n.onclick=()=>{S.msg='';tutAdvance();render()};
+  const sk=$('#tskip');if(sk)sk.onclick=()=>{S.tut=TUT.length-1;tutAdvance();S.msg='';render()};
+ }
+ bindCards();
+}
+
+function gainRelic(r){if(S.relics.includes(r))return;S.relics.push(r);if(r==='scarf'){S.max+=8;S.hp+=8}}
+
+/* drag up to throw, tap to look */
+function bindCards(){
+ app.querySelectorAll('#hand .card').forEach(el=>{
+  const i=+el.dataset.i;let sy=0,sx=0,drag=false;
+  el.onpointerdown=ev=>{sy=ev.clientY;sx=ev.clientX;drag=true;el.setPointerCapture(ev.pointerId);el.style.transition='none'};
+  el.onpointermove=ev=>{if(!drag)return;const dy=Math.min(0,ev.clientY-sy);el.style.transform=`translate(${ev.clientX-sx}px,${dy}px)`};
+  el.onpointerup=ev=>{if(!drag)return;drag=false;el.style.transition='';const dy=ev.clientY-sy,dx=ev.clientX-sx;el.style.transform='';
+   if(dy<-70)play(i);else if(Math.abs(dy)<8&&Math.abs(dx)<8){S.f.look=S.f.look===i?-1:i;S.msg=S.f.look===i?`${CARDS[S.f.hand[i]].n}: ${CARDS[S.f.hand[i]].x}. Drag it up to play.`:'';render()}};
+  el.onpointercancel=()=>{drag=false;el.style.transform=''};
+  el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play(i)}};
+ });
+}
+
+/* boot, keeping a game in progress across reloads */
+function start(data){if(data&&data.scr&&data.v===2){S=data}else freshRun();render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
