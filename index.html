@@ -182,6 +182,7 @@ h1 small{font:600 13px Nunito;color:var(--dim)}
 .slot.them svg{width:20px;height:20px}.slot.them em{font:700 11.5px Fredoka;font-style:normal;color:#8e1f27;white-space:nowrap}
 .tlend{font:800 10.5px/1.05 Nunito;color:#fff;background:var(--red);border-radius:8px;padding:4px 5px;text-align:center;flex:none}
 .tlbig .tl{justify-content:center}
+.rec{margin-top:8px!important;font:700 14px Nunito;color:var(--gold)!important}
 </style>
 </head>
 <body>
@@ -525,21 +526,28 @@ function wallIcon(n){return `<span class="wallc ${n?'on':''}"><svg width="30" he
 
 
 function screen(inner){return `<div class="bg">${scene()}</div>${snowLayer()}<div class="pane">${inner}</div><div class="fx" id="fx"></div>`}
+function saveRun(){try{localStorage.setItem('sbRun',JSON.stringify(S))}catch(e){}}
+function loadRun(){try{const d=JSON.parse(localStorage.getItem('sbRun')||'null');return d&&d.v===2&&d.scr?d:null}catch(e){return null}}
+function stats(){try{return JSON.parse(localStorage.getItem('sbStats')||'{"runs":0,"wins":0}')}catch(e){return {runs:0,wins:0}}}
+function addStat(win){const t=stats();t.runs++;if(win)t.wins++;try{localStorage.setItem('sbStats',JSON.stringify(t))}catch(e){}}
 function render(){
+ if((S.scr==='win'||S.scr==='lose')&&!S.counted){S.counted=1;addStat(S.scr==='win')}
  renderScreen();checkTips();if(S.pop){app.insertAdjacentHTML('beforeend',popHtml());bindPop()}
+ saveRun();
 }
 function renderScreen(){
  app.className=S.scr==='fight'?'fight':'sky';
  if(S.scr==='start'){
   const advTxt=S.adv?`Advent present no. ${S.adv}`:'A present under the tree';
-  app.innerHTML=screen(`<div class="head"><h2>Christmas Eve in the park</h2><p>Three snowball fights stand between you and the big Christmas tree. Every kid shows what they will throw next, so you can always plan.</p></div>${mapHtml()}<div class="gift">${giftSvg('#d8343f')}<div><b>${advTxt}</b><br>Open it to start with a lucky item.</div></div><div class="row"><button class="btn" id="open">Open the present</button>${S.tut<0?'<button class="btn alt" id="replay">Replay tutorial</button>':''}</div>`);
+  app.innerHTML=screen(`<div class="head"><h2>Christmas Eve in the park</h2><p>Three snowball fights stand between you and the big Christmas tree. Every kid shows what they will throw next, so you can always plan.</p>${stats().runs?`<p class="rec">Your record: ${stats().wins} win${stats().wins===1?'':'s'} in ${stats().runs} run${stats().runs===1?'':'s'}</p>`:''}</div>${mapHtml()}<div class="gift">${giftSvg('#d8343f')}<div><b>${advTxt}</b><br>Open it to start with a lucky item.</div></div><div class="row"><button class="btn" id="open">Open the present</button>${S.tut<0?'<button class="btn alt" id="replay">Replay tutorial</button>':''}</div>`);
   const rp=$('#replay');if(rp)rp.onclick=()=>{S.tut=0;S.seen=[];try{localStorage.removeItem('sbSeen')}catch(e){}rp.remove()};
   $('#open').onclick=()=>{const keys=Object.keys(RELICS);const r=keys[((S.adv||rnd(24)+1)-1)%keys.length];gainRelic(r);S.scr='map';S.msg=`You found the ${RELICS[r].n}: ${RELICS[r].x.toLowerCase()}.`;render()};
   return;
  }
  if(S.scr==='map'){
   const r=ROUTE[S.node];
-  app.innerHTML=screen(`<div class="head"><h2>${r.t==='fight'?`Next: ${FOES[r.f].n}`:'A cocoa stand!'}</h2>${S.msg?`<p>${S.msg}</p>`:''}</div>${mapHtml()}${chips()}<div class="row"><button class="btn" id="go">${r.t==='fight'?'Start the fight':'Stop for cocoa'}</button></div>`);
+  app.innerHTML=screen(`<div class="head"><h2>${r.t==='fight'?`Next: ${FOES[r.f].n}`:'A cocoa stand!'}</h2>${S.msg?`<p>${S.msg}</p>`:''}</div>${mapHtml()}${chips()}<div class="row"><button class="btn" id="go">${r.t==='fight'?'Start the fight':'Stop for cocoa'}</button><button class="btn alt" id="newrun">New run</button></div>`);
+  const nr=$('#newrun');nr.onclick=()=>{if(nr.dataset.sure){freshRun();render()}else{nr.dataset.sure=1;nr.textContent='Tap again to restart'}};
   $('#go').onclick=()=>{S.msg='';if(r.t==='fight')startFight(r.f);else{S.scr='cocoa';render()}};
   return;
  }
@@ -604,7 +612,7 @@ function bindCards(){
 }
 
 /* boot, keeping a game in progress across reloads */
-function start(data){if(data&&data.scr&&data.v===2){S=data}else freshRun();render()}
+function start(data){if(data&&data.scr&&data.v===2){S=data}else{const saved=loadRun();if(saved&&saved.scr!=='win'&&saved.scr!=='lose'){S=saved;S.pop=null}else freshRun()}render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
